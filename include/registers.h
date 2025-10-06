@@ -48,6 +48,13 @@ bool shift_reg_left(struct Register *dest, int amount);
 // shift right by amount
 bool shift_reg_right(struct Register *dest, int amount);
 
+// read-only accessors for hidden module state
+const struct Register *get_R0(void);
+const struct Register *get_R1(void);
+const struct Register *get_R2(void);
+const struct Register *get_R3(void);
+const struct Register *get_AC(void);
+
 // returns '0' or '1' based on the overflow 'bit'
 char get_overflow(void);
 
