@@ -77,26 +77,53 @@ bool add_reg(struct Register *dest, const struct Register *src1, const struct Re
         return false;
     }
 
-    int carry = 0;
+    char carry = '0'; // '0' means no carry, '1' means carry
 
-    // iterate right to left
+    // iterate right to left (LSB to MSB)
     for (int i = REG_SIZE - 1; i >= 0; i--)
     {
-        // implement full adder
-        int a = src1->bits[i] - '0';
-        int b = src2->bits[i] - '0';
-        int sum = (a) ^ (b) ^ carry;
-        dest->bits[i] = (sum == 1) ? '1' : '0';
-        carry = (a & b) | (a & carry) | (b & carry);
+        char a = src1->bits[i];
+        char b = src2->bits[i];
+        char sum, new_carry;
+
+        // full adder logic using characters
+        if (a == '0' && b == '0' && carry == '0')
+        {
+            sum = '0';
+            new_carry = '0';
+        }
+        else if ((a == '0' && b == '0' && carry == '1') ||
+                 (a == '0' && b == '1' && carry == '0') ||
+                 (a == '1' && b == '0' && carry == '0'))
+        {
+            sum = '1';
+            new_carry = '0';
+        }
+        else if ((a == '1' && b == '1' && carry == '0') ||
+                 (a == '1' && b == '0' && carry == '1') ||
+                 (a == '0' && b == '1' && carry == '1'))
+        {
+            sum = '0';
+            new_carry = '1';
+        }
+        else // a == '1' && b == '1' && carry == '1'
+        {
+            sum = '1';
+            new_carry = '1';
+        }
+
+        dest->bits[i] = sum;
+        carry = new_carry;
     }
+
     dest->bits[REG_SIZE] = '\0';
 
-    // overflow detection
-    int sign1 = (src1->bits[0] == '1');
-    int sign2 = (src2->bits[0] == '1');
-    int sign_result = (dest->bits[0] == '1');
+    // overflow detection (two’s complement)
+    char sign1 = src1->bits[0];
+    char sign2 = src2->bits[0];
+    char sign_result = dest->bits[0];
 
-    if ((sign1 == sign2) && (sign_result != sign1))
+    if (sign1 == sign2 && sign_result != sign1)
     {
         overflow = '1';
     }
@@ -107,6 +134,8 @@ bool add_reg(struct Register *dest, const struct Register *src1, const struct Re
 
     return true;
 }
+
+// ### BELOW TO BE IMPLEMENTED ###
 
 bool sub_reg(struct Register *dest, const struct Register *src1, const struct Register *src2)
 {
