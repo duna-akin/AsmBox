@@ -10,6 +10,7 @@ void main()
 
     printf("Starting register tests...\n");
 
+    // --- test init ---
     regs_init();
 
     // after init, all bits must be '0'
@@ -30,4 +31,19 @@ void main()
     assert(get_overflow() == '0');
 
     printf("regs_init passed\n");
+
+    // --- test copy_reg ---
+    struct Register *writable_r1 = (struct Register *)get_R1();
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r1->bits[i] = (i % 2 == 0) ? '1' : '0'; // alternating bits
+    }
+    writable_r1->bits[REG_SIZE] = '\0';
+    assert(copy_reg((struct Register *)get_R0(), get_R1()));
+
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(r0->bits[i] == r1->bits[i]);
+    }
+    printf("copy_reg passed\n");
 }
