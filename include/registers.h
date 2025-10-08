@@ -25,11 +25,8 @@ const struct Register *get_AC(void);
 // returns '0' or '1' based on the overflow 'bit'
 char get_overflow(void);
 
-// initialize internal R0–R3, AC, and overflow to zero (one-time startup)
+// initialize (or reset) internal R0–R3, AC, and overflow to zero (one-time startup)
 void regs_init(void);
-
-// reset all bits (all '0's) for registers
-void regs_clear(void);
 
 // copy src to dest
 bool copy_reg(struct Register *dest, const struct Register *src);
