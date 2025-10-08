@@ -15,6 +15,16 @@ struct Register
     char bits[REG_SIZE + 1]; // 16 char vals of '0' or '1' + '\0' terminator
 };
 
+// read-only accessors for hidden module state
+const struct Register *get_R0(void);
+const struct Register *get_R1(void);
+const struct Register *get_R2(void);
+const struct Register *get_R3(void);
+const struct Register *get_AC(void);
+
+// returns '0' or '1' based on the overflow 'bit'
+char get_overflow(void);
+
 // initialize internal R0–R3, AC, and overflow to zero (one-time startup)
 void regs_init(void);
 
@@ -47,15 +57,5 @@ bool shift_reg_left(struct Register *dest, int amount);
 
 // shift right by amount
 bool shift_reg_right(struct Register *dest, int amount);
-
-// read-only accessors for hidden module state
-const struct Register *get_R0(void);
-const struct Register *get_R1(void);
-const struct Register *get_R2(void);
-const struct Register *get_R3(void);
-const struct Register *get_AC(void);
-
-// returns '0' or '1' based on the overflow 'bit'
-char get_overflow(void);
 
 #endif
