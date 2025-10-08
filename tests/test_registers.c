@@ -5,7 +5,7 @@
 
 #include "../include/registers.h"
 
-void main()
+int main()
 {
 
     printf("Starting register tests...\n");
@@ -46,4 +46,137 @@ void main()
         assert(r0->bits[i] == r1->bits[i]);
     }
     printf("copy_reg passed\n");
+
+    // --- test add_reg ---
+
+    // test 1: simple addition - 1 + 1 = 2
+    regs_init(); // reset all registers
+    struct Register *writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    struct Register *writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 1 (0000000000000001)
+    for (int i = 0; i < REG_SIZE - 1; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // set R1 = 1 (0000000000000001)
+    for (int i = 0; i < REG_SIZE - 1; i++)
+    {
+        writable_r1->bits[i] = '0';
+    }
+    writable_r1->bits[REG_SIZE - 1] = '1';
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 + R1 should be 2 (0000000000000010)
+    assert(add_reg(writable_r2, get_R0(), get_R1()));
+    assert(writable_r2->bits[REG_SIZE - 2] == '1'); // bit 14 should be 1
+    assert(writable_r2->bits[REG_SIZE - 1] == '0'); // bit 15 should be 0
+    for (int i = 0; i < REG_SIZE - 2; i++)
+    {
+        assert(writable_r2->bits[i] == '0'); // all other bits should be 0
+    }
+    assert(get_overflow() == '0'); // no overflow
+    printf("add_reg test 1 (1 + 1 = 2) passed\n");
+
+    // test 2: addition with carry - 3 + 5 = 8
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 3 (0000000000000011)
+    for (int i = 0; i < REG_SIZE - 2; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 2] = '1';
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // set R1 = 5 (0000000000000101)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r1->bits[i] = '0';
+    }
+    writable_r1->bits[REG_SIZE - 3] = '1';
+    writable_r1->bits[REG_SIZE - 2] = '0';
+    writable_r1->bits[REG_SIZE - 1] = '1';
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 + R1 should be 8 (0000000000001000)
+    assert(add_reg(writable_r2, get_R0(), get_R1()));
+    assert(writable_r2->bits[REG_SIZE - 4] == '1'); // bit 12 should be 1
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        assert(writable_r2->bits[i] == '0'); // upper bits should be 0
+    }
+    for (int i = REG_SIZE - 3; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == '0'); // lower bits should be 0
+    }
+    assert(get_overflow() == '0'); // no overflow
+    printf("add_reg test 2 (3 + 5 = 8) passed\n");
+
+    // test 3: adding zero
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 7 (0000000000000111)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 3] = '1';
+    writable_r0->bits[REG_SIZE - 2] = '1';
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // R1 stays 0 (already initialized to 0)
+
+    // R2 = R0 + R1 should be 7
+    assert(add_reg(writable_r2, get_R0(), get_R1()));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == writable_r0->bits[i]);
+    }
+    assert(get_overflow() == '0'); // no overflow
+    printf("add_reg test 3 (7 + 0 = 7) passed\n");
+
+    // test 4: test for overflow with large positive numbers
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set both R0 and R1 to maximum positive value (0111111111111111)
+    writable_r0->bits[0] = '0'; // sign bit
+    writable_r1->bits[0] = '0'; // sign bit
+    for (int i = 1; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '1';
+        writable_r1->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // adding two max positive numbers should overflow
+    assert(add_reg(writable_r2, get_R0(), get_R1()));
+    assert(get_overflow() == '1'); // should detect overflow
+    printf("add_reg test 4 (overflow detection) passed\n");
+
+    // test 5: test with NULL pointers
+    assert(!add_reg(NULL, get_R0(), get_R1()));    // should return false
+    assert(!add_reg(writable_r2, NULL, get_R1())); // should return false
+    assert(!add_reg(writable_r2, get_R0(), NULL)); // should return false
+    printf("add_reg test 5 (NULL pointer handling) passed\n");
+
+    printf("All add_reg tests passed!\n");
+
+    return 0;
 }
