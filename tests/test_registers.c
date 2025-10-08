@@ -27,7 +27,7 @@ void main()
         assert(r3->bits[i] == '0');
         assert(ac->bits[i] == '0');
     }
-    assert(get_overflow() == 0);
+    assert(get_overflow() == '0');
 
     printf("regs_init passed\n");
 }
