@@ -176,7 +176,139 @@ int main()
     assert(!add_reg(writable_r2, get_R0(), NULL)); // should return false
     printf("add_reg test 5 (NULL pointer handling) passed\n");
 
+    // ...existing code...
+
     printf("All add_reg tests passed!\n");
+
+    // --- test sub_reg ---
+    printf("Starting sub_reg tests...\n");
+
+    // test 1: simple subtraction - 5 - 3 = 2
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 5 (0000000000000101)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 3] = '1'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '0'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // set R1 = 3 (0000000000000011)
+    for (int i = 0; i < REG_SIZE - 2; i++)
+    {
+        writable_r1->bits[i] = '0';
+    }
+    writable_r1->bits[REG_SIZE - 2] = '1'; // bit 14
+    writable_r1->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 - R1 should be 2 (0000000000000010)
+    assert(sub_reg(writable_r2, get_R0(), get_R1()));
+    assert(writable_r2->bits[REG_SIZE - 2] == '1'); // bit 14 should be 1
+    assert(writable_r2->bits[REG_SIZE - 1] == '0'); // bit 15 should be 0
+    for (int i = 0; i < REG_SIZE - 2; i++)
+    {
+        assert(writable_r2->bits[i] == '0'); // all other bits should be 0
+    }
+    printf("sub_reg test 1 (5 - 3 = 2) passed\n");
+
+    // test 2: subtract from zero - 0 - 5 = -5
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // R0 stays 0 (already initialized)
+
+    // set R1 = 5 (0000000000000101)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r1->bits[i] = '0';
+    }
+    writable_r1->bits[REG_SIZE - 3] = '1';
+    writable_r1->bits[REG_SIZE - 2] = '0';
+    writable_r1->bits[REG_SIZE - 1] = '1';
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 - R1 should be -5 (1111111111111011)
+    assert(sub_reg(writable_r2, get_R0(), get_R1()));
+    assert(writable_r2->bits[0] == '1');            // sign bit should be 1 (negative)
+    assert(writable_r2->bits[REG_SIZE - 3] == '0'); // bit 13 should be 0
+    assert(writable_r2->bits[REG_SIZE - 2] == '1'); // bit 14 should be 1
+    assert(writable_r2->bits[REG_SIZE - 1] == '1'); // bit 15 should be 1
+    printf("sub_reg test 2 (0 - 5 = -5) passed\n");
+
+    // test 3: subtract itself - 7 - 7 = 0
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 7 (0000000000000111)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 3] = '1';
+    writable_r0->bits[REG_SIZE - 2] = '1';
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 - R0 should be 0
+    assert(sub_reg(writable_r2, get_R0(), get_R0()));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == '0');
+    }
+    printf("sub_reg test 3 (7 - 7 = 0) passed\n");
+
+    // test 4: positive - negative = positive (3 - (-2) = 5)
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 3 (0000000000000011)
+    for (int i = 0; i < REG_SIZE - 2; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 2] = '1';
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // set R1 = -2 (1111111111111110)
+    writable_r1->bits[0] = '1'; // sign bit
+    for (int i = 1; i < REG_SIZE - 1; i++)
+    {
+        writable_r1->bits[i] = '1';
+    }
+    writable_r1->bits[REG_SIZE - 1] = '0'; // LSB is 0
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 - R1 should be 5 (0000000000000101)
+    assert(sub_reg(writable_r2, get_R0(), get_R1()));
+    assert(writable_r2->bits[REG_SIZE - 3] == '1'); // bit 13
+    assert(writable_r2->bits[REG_SIZE - 2] == '0'); // bit 14
+    assert(writable_r2->bits[REG_SIZE - 1] == '1'); // bit 15
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        assert(writable_r2->bits[i] == '0');
+    }
+    printf("sub_reg test 4 (3 - (-2) = 5) passed\n");
+
+    // test 5: test with NULL pointers
+    assert(!sub_reg(NULL, get_R0(), get_R1()));    // should return false
+    assert(!sub_reg(writable_r2, NULL, get_R1())); // should return false
+    assert(!sub_reg(writable_r2, get_R0(), NULL)); // should return false
+    printf("sub_reg test 5 (NULL pointer handling) passed\n");
+
+    printf("All sub_reg tests passed!\n");
 
     return 0;
 }
