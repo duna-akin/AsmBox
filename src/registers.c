@@ -214,7 +214,7 @@ bool neg_reg(struct Register *dest)
         }
         else
         {
-            dest->bits[i] == '1';
+            dest->bits[i] = '1';
         }
     }
 
