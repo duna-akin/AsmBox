@@ -135,8 +135,6 @@ bool add_reg(struct Register *dest, const struct Register *src1, const struct Re
     return true;
 }
 
-// ### BELOW TO BE IMPLEMENTED ###
-
 bool sub_reg(struct Register *dest, const struct Register *src1, const struct Register *src2)
 {
     if (!dest || !src1 || !src2)
@@ -144,9 +142,15 @@ bool sub_reg(struct Register *dest, const struct Register *src1, const struct Re
         return false;
     }
 
-    // --- TBI ---
+    struct Register neg_src2 = *src2;
+    int i = REG_SIZE - 1;
 
-    return true;
+    if (!neg_reg(&neg_src2))
+    {
+        return false;
+    }
+
+    return add_reg(dest, src1, &neg_src2);
 }
 
 bool and_reg(struct Register *dest, const struct Register *src1, const struct Register *src2)
@@ -157,30 +161,19 @@ bool and_reg(struct Register *dest, const struct Register *src1, const struct Re
         return false;
     }
 
-    for (int i = 0; i <= REG_SIZE; i++)
+    for (int i = 0; i < REG_SIZE; i++)
     {
-        if (src1->bits[i] == '0' && src2->bits[i] == '0')
-        {
-            dest->bits[i] = '0';
-        }
-        else if (src1->bits[i] == '1' && src2->bits[i] == '0')
-        {
-            dest->bits[i] = '0';
-        }
-        else if (src1->bits[i] == '0' && src2->bits[i] == '1')
-        {
-            dest->bits[i] = '0';
-        }
-        else if (src1->bits[i] == '1' && src2->bits[i] == '1')
+        if (src1->bits[i] == '1' && src2->bits[i] == '1')
         {
             dest->bits[i] = '1';
         }
         else
         {
-            return false;
+            dest->bits[i] = '0';
         }
     }
 
+    dest->bits[REG_SIZE] = '\0';
     return true;
 }
 
@@ -194,30 +187,37 @@ bool neg_reg(struct Register *dest)
     }
 
     // start from right and copy until first 1 (including 1)
-    int i = REG_SIZE;
+    int rightmost_one = -1;
 
-    while (dest->bits[i] == '0')
+    // find the rightmost 1 bit index
+    for (int i = REG_SIZE - 1; i >= 0; i--)
     {
-        i--;
-    }
-    i--;
-
-    // flip the remaining
-    for (i; i >= 0; i--)
-    {
-        if (dest->bits[i] == '0')
+        if (dest->bits[i] == '1')
         {
-            dest->bits[i] = '1';
+            rightmost_one = i;
+            break;
         }
-        else if (dest->bits[i] == '1')
+    }
+
+    // if all are 0's than negation is also 0
+    if (rightmost_one == -1)
+    {
+        return true;
+    }
+
+    // flip all bits to the left of the rightmost one
+    for (int i = rightmost_one - 1; i >= 0; i--)
+    {
+        if (dest->bits[i] == '1')
         {
             dest->bits[i] = '0';
         }
         else
         {
-            return false;
+            dest->bits[i] == '1';
         }
     }
 
+    dest->bits[REG_SIZE] = '\0';
     return true;
 }
