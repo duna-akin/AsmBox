@@ -60,7 +60,7 @@ bool copy_reg(struct Register *dest, const struct Register *src)
         return false;
     }
 
-    for (int i = 0; i < REG_SIZE + 1; i++)
+    for (int i = 0; i < REG_SIZE; i++)
     {
         dest->bits[i] = src->bits[i];
     }
@@ -264,6 +264,54 @@ bool neg_reg(struct Register *dest)
         {
             dest->bits[i] = '1';
         }
+    }
+
+    dest->bits[REG_SIZE] = '\0';
+    return true;
+}
+
+bool shift_reg_left(struct Register *dest, int amount)
+{
+    // destination register doesn't exist or amount is illegal
+    if (!dest || amount < 0 || amount >= REG_SIZE)
+    {
+        return false;
+    }
+
+    // shift the bits left by `amount`
+    for (int i = 0; i < REG_SIZE - amount; i++)
+    {
+        dest->bits[i] = dest->bits[i + amount];
+    }
+
+    // make remaining bits 0
+    for (int i = REG_SIZE - amount; i < REG_SIZE; i++)
+    {
+        dest->bits[i] = '0';
+    }
+
+    dest->bits[REG_SIZE] = '\0';
+    return true;
+}
+
+bool shift_reg_right(struct Register *dest, int amount)
+{
+    // destination register doesn't exist or amount is illegal
+    if (!dest || amount < 0 || amount >= REG_SIZE)
+    {
+        return false;
+    }
+
+    // shift bits right by `amount` starting from right
+    for (int i = REG_SIZE - 1; i >= amount; i--)
+    {
+        dest->bits[i] = dest->bits[i - amount];
+    }
+
+    // empty remaining bits
+    for (int i = 0; i < amount; i++)
+    {
+        dest->bits[i] = '0';
     }
 
     dest->bits[REG_SIZE] = '\0';
