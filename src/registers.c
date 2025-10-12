@@ -177,6 +177,54 @@ bool and_reg(struct Register *dest, const struct Register *src1, const struct Re
     return true;
 }
 
+bool or_reg(struct Register *dest, const struct Register *src1, const struct Register *src2)
+{
+    // destination or sources are not initialized
+    if (!dest || !src1 || !src2)
+    {
+        return false;
+    }
+
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        if (src1->bits[i] == '0' && src2->bits[i] == '0')
+        {
+            dest->bits[i] = '0';
+        }
+        else
+        {
+            dest->bits[i] = '1';
+        }
+    }
+
+    dest->bits[REG_SIZE] = '\0';
+    return true;
+}
+
+bool xor_reg(struct Register *dest, const struct Register *src1, const struct Register *src2)
+{
+    // destination or sources are not initialized
+    if (!dest || !src1 || !src2)
+    {
+        return false;
+    }
+
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        if ((src1->bits[i] == '0' && src2->bits[i] == '0') || (src1->bits[i] == '1' && src2->bits[i] == '1'))
+        {
+            dest->bits[i] = '0';
+        }
+        else
+        {
+            dest->bits[i] = '1';
+        }
+    }
+
+    dest->bits[REG_SIZE] = '\0';
+    return true;
+}
+
 bool neg_reg(struct Register *dest)
 {
 
