@@ -308,7 +308,269 @@ int main()
     assert(!sub_reg(writable_r2, get_R0(), NULL)); // should return false
     printf("sub_reg test 5 (NULL pointer handling) passed\n");
 
+    // ...existing code...
+
     printf("All sub_reg tests passed!\n");
+
+    // --- test or_reg ---
+    printf("Starting or_reg tests...\n");
+
+    // test 1: basic OR operation - 5 | 3 = 7
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 5 (0000000000000101)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 3] = '1'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '0'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // set R1 = 3 (0000000000000011)
+    for (int i = 0; i < REG_SIZE - 2; i++)
+    {
+        writable_r1->bits[i] = '0';
+    }
+    writable_r1->bits[REG_SIZE - 2] = '1'; // bit 14
+    writable_r1->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 | R1 should be 7 (0000000000000111)
+    assert(or_reg(writable_r2, get_R0(), get_R1()));
+    assert(writable_r2->bits[REG_SIZE - 3] == '1'); // bit 13 should be 1
+    assert(writable_r2->bits[REG_SIZE - 2] == '1'); // bit 14 should be 1
+    assert(writable_r2->bits[REG_SIZE - 1] == '1'); // bit 15 should be 1
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        assert(writable_r2->bits[i] == '0'); // all other bits should be 0
+    }
+    printf("or_reg test 1 (5 | 3 = 7) passed\n");
+
+    // test 2: OR with zero - 12 | 0 = 12
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 12 (0000000000001100)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 4] = '1'; // bit 12
+    writable_r0->bits[REG_SIZE - 3] = '1'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '0'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '0'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // R1 stays 0 (already initialized)
+
+    // R2 = R0 | R1 should be 12
+    assert(or_reg(writable_r2, get_R0(), get_R1()));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == writable_r0->bits[i]);
+    }
+    printf("or_reg test 2 (12 | 0 = 12) passed\n");
+
+    // test 3: OR with itself - 10 | 10 = 10
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 10 (0000000000001010)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 4] = '1'; // bit 12
+    writable_r0->bits[REG_SIZE - 3] = '0'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '1'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '0'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 | R0 should be 10
+    assert(or_reg(writable_r2, get_R0(), get_R0()));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == writable_r0->bits[i]);
+    }
+    printf("or_reg test 3 (10 | 10 = 10) passed\n");
+
+    // test 4: test with NULL pointers
+    assert(!or_reg(NULL, get_R0(), get_R1()));    // should return false
+    assert(!or_reg(writable_r2, NULL, get_R1())); // should return false
+    assert(!or_reg(writable_r2, get_R0(), NULL)); // should return false
+    printf("or_reg test 4 (NULL pointer handling) passed\n");
+
+    printf("All or_reg tests passed!\n");
+
+    // --- test xor_reg ---
+    printf("Starting xor_reg tests...\n");
+
+    // test 1: basic XOR operation - 5 ^ 3 = 6
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 5 (0000000000000101)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 3] = '1'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '0'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // set R1 = 3 (0000000000000011)
+    for (int i = 0; i < REG_SIZE - 2; i++)
+    {
+        writable_r1->bits[i] = '0';
+    }
+    writable_r1->bits[REG_SIZE - 2] = '1'; // bit 14
+    writable_r1->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 ^ R1 should be 6 (0000000000000110)
+    assert(xor_reg(writable_r2, get_R0(), get_R1()));
+    assert(writable_r2->bits[REG_SIZE - 3] == '1'); // bit 13 should be 1
+    assert(writable_r2->bits[REG_SIZE - 2] == '1'); // bit 14 should be 1
+    assert(writable_r2->bits[REG_SIZE - 1] == '0'); // bit 15 should be 0
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        assert(writable_r2->bits[i] == '0'); // all other bits should be 0
+    }
+    printf("xor_reg test 1 (5 ^ 3 = 6) passed\n");
+
+    // test 2: XOR with zero - 15 ^ 0 = 15
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 15 (0000000000001111)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 4] = '1'; // bit 12
+    writable_r0->bits[REG_SIZE - 3] = '1'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '1'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // R1 stays 0 (already initialized)
+
+    // R2 = R0 ^ R1 should be 15
+    assert(xor_reg(writable_r2, get_R0(), get_R1()));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == writable_r0->bits[i]);
+    }
+    printf("xor_reg test 2 (15 ^ 0 = 15) passed\n");
+
+    // test 3: XOR with itself - 7 ^ 7 = 0
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = 7 (0000000000000111)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 3] = '1';
+    writable_r0->bits[REG_SIZE - 2] = '1';
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 ^ R0 should be 0
+    assert(xor_reg(writable_r2, get_R0(), get_R0()));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == '0');
+    }
+    printf("xor_reg test 3 (7 ^ 7 = 0) passed\n");
+
+    // test 4: XOR with complementary patterns
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+
+    // set R0 = alternating pattern starting with 0 (0101010101010101)
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = (i % 2 == 0) ? '0' : '1';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // set R1 = alternating pattern starting with 1 (1010101010101010)
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r1->bits[i] = (i % 2 == 0) ? '1' : '0';
+    }
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 ^ R1 should be all ones
+    assert(xor_reg(writable_r2, get_R0(), get_R1()));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == '1');
+    }
+    printf("xor_reg test 4 (complementary patterns) passed\n");
+
+    // test 5: XOR symmetric property - 9 ^ 6 = 6 ^ 9
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+    writable_r1 = (struct Register *)get_R1();
+    writable_r2 = (struct Register *)get_R2();
+    struct Register *writable_r3 = (struct Register *)get_R3();
+
+    // set R0 = 9 (0000000000001001)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 4] = '1'; // bit 12
+    writable_r0->bits[REG_SIZE - 3] = '0'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '0'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // set R1 = 6 (0000000000000110)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r1->bits[i] = '0';
+    }
+    writable_r1->bits[REG_SIZE - 3] = '1'; // bit 13
+    writable_r1->bits[REG_SIZE - 2] = '1'; // bit 14
+    writable_r1->bits[REG_SIZE - 1] = '0'; // bit 15
+    writable_r1->bits[REG_SIZE] = '\0';
+
+    // R2 = R0 ^ R1, R3 = R1 ^ R0 - should be equal
+    assert(xor_reg(writable_r2, get_R0(), get_R1()));
+    assert(xor_reg(writable_r3, get_R1(), get_R0()));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r2->bits[i] == writable_r3->bits[i]);
+    }
+    printf("xor_reg test 5 (symmetric property) passed\n");
+
+    // test 6: test with NULL pointers
+    assert(!xor_reg(NULL, get_R0(), get_R1()));    // should return false
+    assert(!xor_reg(writable_r2, NULL, get_R1())); // should return false
+    assert(!xor_reg(writable_r2, get_R0(), NULL)); // should return false
+    printf("xor_reg test 6 (NULL pointer handling) passed\n");
+
+    printf("All xor_reg tests passed!\n");
 
     return 0;
 }
