@@ -570,7 +570,248 @@ int main()
     assert(!xor_reg(writable_r2, get_R0(), NULL)); // should return false
     printf("xor_reg test 6 (NULL pointer handling) passed\n");
 
+    // ...existing code...
+
     printf("All xor_reg tests passed!\n");
+
+    // --- test shift_reg_left ---
+    printf("Starting shift_reg_left tests...\n");
+
+    // test 1: simple left shift - shift 5 left by 1 position
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = 5 (0000000000000101)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 3] = '1'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '0'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // shift left by 1 should give 10 (0000000000001010)
+    assert(shift_reg_left(writable_r0, 1));
+    assert(writable_r0->bits[REG_SIZE - 4] == '1'); // bit 12 should be 1
+    assert(writable_r0->bits[REG_SIZE - 3] == '0'); // bit 13 should be 0
+    assert(writable_r0->bits[REG_SIZE - 2] == '1'); // bit 14 should be 1
+    assert(writable_r0->bits[REG_SIZE - 1] == '0'); // bit 15 should be 0
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        assert(writable_r0->bits[i] == '0'); // upper bits should be 0
+    }
+    printf("shift_reg_left test 1 (5 << 1 = 10) passed\n");
+
+    // test 2: shift left by multiple positions
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = 3 (0000000000000011)
+    for (int i = 0; i < REG_SIZE - 2; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 2] = '1'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '1'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // shift left by 3 should give 24 (0000000000011000)
+    assert(shift_reg_left(writable_r0, 3));
+    assert(writable_r0->bits[REG_SIZE - 5] == '1'); // bit 10 should be 1
+    assert(writable_r0->bits[REG_SIZE - 4] == '1'); // bit 11 should be 1
+    for (int i = 0; i < REG_SIZE - 5; i++)
+    {
+        assert(writable_r0->bits[i] == '0'); // lower bits should be 0
+    }
+    for (int i = REG_SIZE - 1; i > REG_SIZE - 4; --i)
+    {
+        assert(writable_r0->bits[i] == '0'); // upper bits should be 0
+    }
+    printf("shift_reg_left test 2 (3 << 3 = 24) passed\n");
+
+    // test 3: shift left by 0 (should remain unchanged)
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = 7 (0000000000000111)
+    for (int i = 0; i < REG_SIZE - 3; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 3] = '1';
+    writable_r0->bits[REG_SIZE - 2] = '1';
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // Create a copy to compare
+    struct Register original = *writable_r0;
+
+    // shift left by 0 should not change anything
+    assert(shift_reg_left(writable_r0, 0));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r0->bits[i] == original.bits[i]);
+    }
+    printf("shift_reg_left test 3 (7 << 0 = 7) passed\n");
+
+    // test 4: shift that causes overflow (bits lost)
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = pattern that will lose bits (1100000000000001)
+    writable_r0->bits[0] = '1'; // MSB
+    writable_r0->bits[1] = '1';
+    for (int i = 2; i < REG_SIZE - 1; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 1] = '1'; // LSB
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // shift left by 2 - should lose the two MSBs
+    assert(shift_reg_left(writable_r0, 2));
+    assert(writable_r0->bits[0] == '0');            // MSB should now be 0
+    assert(writable_r0->bits[1] == '0');            // second bit should be 0
+    assert(writable_r0->bits[REG_SIZE - 3] == '1'); // bit that was LSB
+    assert(writable_r0->bits[REG_SIZE - 2] == '0'); // new bit
+    assert(writable_r0->bits[REG_SIZE - 1] == '0'); // new bit
+    printf("shift_reg_left test 4 (overflow handling) passed\n");
+
+    // test 5: invalid shift amounts
+    assert(!shift_reg_left(writable_r0, -1));       // negative amount
+    assert(!shift_reg_left(writable_r0, REG_SIZE)); // amount too large
+    assert(!shift_reg_left(NULL, 1));               // NULL pointer
+    printf("shift_reg_left test 5 (invalid inputs) passed\n");
+
+    printf("All shift_reg_left tests passed!\n");
+
+    // --- test shift_reg_right ---
+    printf("Starting shift_reg_right tests...\n");
+
+    // test 1: simple right shift - shift 10 right by 1 position
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = 10 (0000000000001010)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 4] = '1'; // bit 12
+    writable_r0->bits[REG_SIZE - 3] = '0'; // bit 13
+    writable_r0->bits[REG_SIZE - 2] = '1'; // bit 14
+    writable_r0->bits[REG_SIZE - 1] = '0'; // bit 15
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // shift right by 1 should give 5 (0000000000000101)
+    assert(shift_reg_right(writable_r0, 1));
+    assert(writable_r0->bits[0] == '0');            // MSB should be 0
+    assert(writable_r0->bits[REG_SIZE - 3] == '1'); // bit 13 should be 1
+    assert(writable_r0->bits[REG_SIZE - 2] == '0'); // bit 14 should be 0
+    assert(writable_r0->bits[REG_SIZE - 1] == '1'); // bit 15 should be 1
+    printf("shift_reg_right test 1 (10 >> 1 = 5) passed\n");
+
+    // test 2: shift right by multiple positions
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = 24 (0000000000011000)
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 5] = '1'; // bit 10
+    writable_r0->bits[REG_SIZE - 4] = '1'; // bit 11
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // shift right by 3 should give 3 (0000000000000011)
+    assert(shift_reg_right(writable_r0, 3));
+    assert(writable_r0->bits[0] == '0');            // new MSB should be 0
+    assert(writable_r0->bits[1] == '0');            // new bit should be 0
+    assert(writable_r0->bits[2] == '0');            // new bit should be 0
+    assert(writable_r0->bits[REG_SIZE - 2] == '1'); // bit 14 should be 1
+    assert(writable_r0->bits[REG_SIZE - 1] == '1'); // bit 15 should be 1
+    printf("shift_reg_right test 2 (24 >> 3 = 3) passed\n");
+
+    // test 3: shift right by 0 (should remain unchanged)
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = 15 (0000000000001111)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 4] = '1';
+    writable_r0->bits[REG_SIZE - 3] = '1';
+    writable_r0->bits[REG_SIZE - 2] = '1';
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // Create a copy to compare
+    original = *writable_r0;
+
+    // shift right by 0 should not change anything
+    assert(shift_reg_right(writable_r0, 0));
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        assert(writable_r0->bits[i] == original.bits[i]);
+    }
+    printf("shift_reg_right test 3 (15 >> 0 = 15) passed\n");
+
+    // test 4: shift that loses LSBs
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = pattern with LSBs that will be lost (0000000000001111)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE - 4] = '1';
+    writable_r0->bits[REG_SIZE - 3] = '1';
+    writable_r0->bits[REG_SIZE - 2] = '1';
+    writable_r0->bits[REG_SIZE - 1] = '1';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // shift right by 2 should give 3 (0000000000000011)
+    assert(shift_reg_right(writable_r0, 2));
+    assert(writable_r0->bits[0] == '0');            // new MSB
+    assert(writable_r0->bits[1] == '0');            // new bit
+    assert(writable_r0->bits[REG_SIZE - 2] == '1'); // remaining bit
+    assert(writable_r0->bits[REG_SIZE - 1] == '1'); // remaining bit
+    printf("shift_reg_right test 4 (bits lost) passed\n");
+
+    // test 5: shift with negative number (arithmetic vs logical shift)
+    regs_init();
+    writable_r0 = (struct Register *)get_R0();
+
+    // set R0 = -2 (1111111111111110)
+    writable_r0->bits[0] = '1'; // sign bit
+    for (int i = 1; i < REG_SIZE - 1; i++)
+    {
+        writable_r0->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE - 1] = '0'; // LSB
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    // logical right shift by 1 should give large positive (0111111111111111)
+    assert(shift_reg_right(writable_r0, 1));
+    assert(writable_r0->bits[0] == '0'); // MSB should be 0 (logical shift)
+    for (int i = 1; i < REG_SIZE; i++)
+    {
+        assert(writable_r0->bits[i] == '1'); // all other bits should be 1
+    }
+    printf("shift_reg_right test 5 (logical shift of negative) passed\n");
+
+    // test 6: invalid shift amounts
+    assert(!shift_reg_right(writable_r0, -1));       // negative amount
+    assert(!shift_reg_right(writable_r0, REG_SIZE)); // amount too large
+    assert(!shift_reg_right(NULL, 1));               // NULL pointer
+    printf("shift_reg_right test 6 (invalid inputs) passed\n");
+
+    printf("All shift_reg_right tests passed!\n");
 
     return 0;
 }
