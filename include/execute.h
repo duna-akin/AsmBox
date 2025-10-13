@@ -5,6 +5,7 @@
 
 // for modular testing purposes, most functions return true when achieved successfully and false when failure
 #include <stdbool.h>
+#include "registers.h"
 
 // display registers and their values
 void display(void);
