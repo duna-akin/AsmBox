@@ -55,4 +55,10 @@ bool shift_reg_left(struct Register *dest, int amount);
 // shift right by amount
 bool shift_reg_right(struct Register *dest, int amount);
 
+// convert binary to hex representation
+const char *get_reg_hex(const struct Register *dest);
+
+// convert binary to dec representation
+const char *get_reg_dec(const struct Register *dest);
+
 #endif
