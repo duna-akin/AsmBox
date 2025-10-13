@@ -31,6 +31,79 @@ char get_overflow(void)
     return overflow;
 }
 
+const char *get_reg_hex(const struct Register *dest)
+{
+    static char buf[6]; // 4 hex digits + "0x" + null terminator
+
+    if (!dest)
+    {
+        buf[0] = '\0';
+        return buf;
+    }
+
+    // convert 16 bits to 4 hex digits
+    char hex_digits[5]; // 4 hex digits + null terminator
+
+    for (int i = 0; i < 4; i++)
+    {
+        int nibble = 0;
+        // each hex digit represents 4 bits
+        for (int j = 0; j < 4; j++)
+        {
+            int bit_index = i * 4 + j;
+            if (dest->bits[bit_index] == '1')
+            {
+                nibble += (1 << (3 - j));
+            }
+        }
+
+        // convert nibble to hex character
+        if (nibble < 10)
+        {
+            hex_digits[i] = '0' + nibble;
+        }
+        else
+        {
+            hex_digits[i] = 'A' + (nibble - 10);
+        }
+    }
+
+    hex_digits[4] = '\0';
+    sprintf(buf, "0x%s", hex_digits);
+    return buf;
+}
+
+const char *get_reg_dec(const struct Register *dest)
+{
+    static char buf[7]; // static so it persists after function returns, +1 for sign
+
+    if (!dest)
+    {
+        buf[0] = '\0';
+        return buf;
+    }
+
+    int result = 0;
+
+    // convert binary to decimal
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        if (dest->bits[i] == '1')
+        {
+            result += (1 << (REG_SIZE - 1 - i));
+        }
+    }
+
+    // handle two's complement (check if MSB is 1 for negative numbers)
+    if (dest->bits[0] == '1')
+    {
+        result = result - (1 << REG_SIZE); // convert from unsigned to signed
+    }
+
+    sprintf(buf, "%d", result);
+    return buf;
+}
+
 void regs_init(void)
 {
     // set all registers to '0' and terminators '\0'
