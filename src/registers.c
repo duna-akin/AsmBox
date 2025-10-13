@@ -34,7 +34,7 @@ char get_overflow(void)
 
 const char *get_reg_hex(const struct Register *dest)
 {
-    static char buf[6]; // 4 hex digits + "0x" + null terminator
+    static char buf[7]; // 4 hex digits + "0x" + null terminator
 
     if (!dest)
     {
@@ -76,7 +76,7 @@ const char *get_reg_hex(const struct Register *dest)
 
 const char *get_reg_dec(const struct Register *dest)
 {
-    static char buf[7]; // static so it persists after function returns, +1 for sign
+    static char buf[8]; // static so it persists after function returns, +1 for sign
 
     if (!dest)
     {
