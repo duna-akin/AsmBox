@@ -142,14 +142,17 @@ bool sub_reg(struct Register *dest, const struct Register *src1, const struct Re
         return false;
     }
 
+    // create copy of src2 to negate
     struct Register neg_src2 = *src2;
     int i = REG_SIZE - 1;
 
+    // negate src2 using two's complement
     if (!neg_reg(&neg_src2))
     {
         return false;
     }
 
+    // perform src1 + (-src2)
     return add_reg(dest, src1, &neg_src2);
 }
 
@@ -163,6 +166,7 @@ bool and_reg(struct Register *dest, const struct Register *src1, const struct Re
 
     for (int i = 0; i < REG_SIZE; i++)
     {
+        // AND: only 1 when both bits are 1
         if (src1->bits[i] == '1' && src2->bits[i] == '1')
         {
             dest->bits[i] = '1';
@@ -187,6 +191,7 @@ bool or_reg(struct Register *dest, const struct Register *src1, const struct Reg
 
     for (int i = 0; i < REG_SIZE; i++)
     {
+        // OR: 0 only when both bits are 0
         if (src1->bits[i] == '0' && src2->bits[i] == '0')
         {
             dest->bits[i] = '0';
@@ -211,6 +216,7 @@ bool xor_reg(struct Register *dest, const struct Register *src1, const struct Re
 
     for (int i = 0; i < REG_SIZE; i++)
     {
+        // XOR: 0 when bits are same, 1 when different
         if ((src1->bits[i] == '0' && src2->bits[i] == '0') || (src1->bits[i] == '1' && src2->bits[i] == '1'))
         {
             dest->bits[i] = '0';
@@ -253,7 +259,8 @@ bool neg_reg(struct Register *dest)
         return true;
     }
 
-    // flip all bits to the left of the rightmost one
+    // two's complement negation: keep rightmost 1 and all bits to its right,
+    // flip all bits to the left of rightmost 1
     for (int i = rightmost_one - 1; i >= 0; i--)
     {
         if (dest->bits[i] == '1')
@@ -284,7 +291,7 @@ bool shift_reg_left(struct Register *dest, int amount)
         dest->bits[i] = dest->bits[i + amount];
     }
 
-    // make remaining bits 0
+    // make rightmost bits 0
     for (int i = REG_SIZE - amount; i < REG_SIZE; i++)
     {
         dest->bits[i] = '0';
@@ -308,7 +315,7 @@ bool shift_reg_right(struct Register *dest, int amount)
         dest->bits[i] = dest->bits[i - amount];
     }
 
-    // empty remaining bits
+    // fill leftmost bits with 0
     for (int i = 0; i < amount; i++)
     {
         dest->bits[i] = '0';
