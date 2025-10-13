@@ -1,6 +1,7 @@
 // by duna-akin on 10/06/2025
 
 #include "../include/registers.h"
+#include <stdio.h>
 
 static struct Register R0, R1, R2, R3, AC;
 static char overflow = '0';
