@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "../include/registers.h"
 
@@ -811,7 +812,202 @@ int main()
     assert(!shift_reg_right(NULL, 1));               // NULL pointer
     printf("shift_reg_right test 6 (invalid inputs) passed\n");
 
+    // ...existing code...
+
     printf("All shift_reg_right tests passed!\n");
+
+    // --- test get_reg_hex ---
+    printf("Starting get_reg_hex tests...\n");
+
+    // test 1: hex conversion of zero
+    regs_init();
+    const char *hex_result = get_reg_hex(get_R0());
+    assert(strcmp(hex_result, "0x0000") == 0);
+    printf("get_reg_hex test 1 (0 = 0x0000) passed\n");
+
+    // test 2: hex conversion of small positive number
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = 15 (0000000000001111)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    for (int i = REG_SIZE - 4; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    hex_result = get_reg_hex(get_R0());
+    assert(strcmp(hex_result, "0x000F") == 0);
+    printf("get_reg_hex test 2 (15 = 0x000F) passed\n");
+
+    // test 3: hex conversion with mixed digits and letters
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = 0x1A2F (0001101000101111)
+    const char *binary_1A2F = "0001101000101111";
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = binary_1A2F[i];
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    hex_result = get_reg_hex(get_R0());
+    assert(strcmp(hex_result, "0x1A2F") == 0);
+    printf("get_reg_hex test 3 (0x1A2F) passed\n");
+
+    // test 4: hex conversion of maximum positive value
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = 0x7FFF (0111111111111111)
+    writable_r0->bits[0] = '0';
+    for (int i = 1; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    hex_result = get_reg_hex(get_R0());
+    assert(strcmp(hex_result, "0x7FFF") == 0);
+    printf("get_reg_hex test 4 (0x7FFF) passed\n");
+
+    // test 5: hex conversion of negative number
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = -1 (1111111111111111)
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    hex_result = get_reg_hex(get_R0());
+    assert(strcmp(hex_result, "0xFFFF") == 0);
+    printf("get_reg_hex test 5 (0xFFFF) passed\n");
+
+    // test 6: test with NULL pointer
+    hex_result = get_reg_hex(NULL);
+    assert(strcmp(hex_result, "") == 0);
+    printf("get_reg_hex test 6 (NULL handling) passed\n");
+
+    printf("All get_reg_hex tests passed!\n");
+
+    // --- test get_reg_dec ---
+    printf("Starting get_reg_dec tests...\n");
+
+    // test 1: decimal conversion of zero
+    regs_init();
+    const char *dec_result = get_reg_dec(get_R0());
+    assert(strcmp(dec_result, "0") == 0);
+    printf("get_reg_dec test 1 (0) passed\n");
+
+    // test 2: decimal conversion of small positive number
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = 15 (0000000000001111)
+    for (int i = 0; i < REG_SIZE - 4; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    for (int i = REG_SIZE - 4; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    dec_result = get_reg_dec(get_R0());
+    assert(strcmp(dec_result, "15") == 0);
+    printf("get_reg_dec test 2 (15) passed\n");
+
+    // test 3: decimal conversion of larger positive number
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = 1000 (0000001111101000)
+    const char *binary_1000 = "0000001111101000";
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = binary_1000[i];
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    dec_result = get_reg_dec(get_R0());
+    assert(strcmp(dec_result, "1000") == 0);
+    printf("get_reg_dec test 3 (1000) passed\n");
+
+    // test 4: decimal conversion of maximum positive value
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = 32767 (0111111111111111)
+    writable_r0->bits[0] = '0';
+    for (int i = 1; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    dec_result = get_reg_dec(get_R0());
+    assert(strcmp(dec_result, "32767") == 0);
+    printf("get_reg_dec test 4 (32767) passed\n");
+
+    // test 5: decimal conversion of -1
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = -1 (1111111111111111)
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    dec_result = get_reg_dec(get_R0());
+    assert(strcmp(dec_result, "-1") == 0);
+    printf("get_reg_dec test 5 (-1) passed\n");
+
+    // test 6: decimal conversion of -2
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = -2 (1111111111111110)
+    writable_r0->bits[0] = '1';
+    for (int i = 1; i < REG_SIZE - 1; i++)
+    {
+        writable_r0->bits[i] = '1';
+    }
+    writable_r0->bits[REG_SIZE - 1] = '0';
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    dec_result = get_reg_dec(get_R0());
+    assert(strcmp(dec_result, "-2") == 0);
+    printf("get_reg_dec test 6 (-2) passed\n");
+
+    // test 7: decimal conversion of minimum negative value
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = -32768 (1000000000000000)
+    writable_r0->bits[0] = '1';
+    for (int i = 1; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = '0';
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    dec_result = get_reg_dec(get_R0());
+    assert(strcmp(dec_result, "-32768") == 0);
+    printf("get_reg_dec test 7 (-32768) passed\n");
+
+    // test 8: decimal conversion of -100
+    writable_r0 = (struct Register *)get_R0();
+    // set R0 = -100 (1111111110011100)
+    const char *binary_neg100 = "1111111110011100";
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        writable_r0->bits[i] = binary_neg100[i];
+    }
+    writable_r0->bits[REG_SIZE] = '\0';
+
+    dec_result = get_reg_dec(get_R0());
+    assert(strcmp(dec_result, "-100") == 0);
+    printf("get_reg_dec test 8 (-100) passed\n");
+
+    // test 9: test with NULL pointer
+    dec_result = get_reg_dec(NULL);
+    assert(strcmp(dec_result, "") == 0);
+    printf("get_reg_dec test 9 (NULL handling) passed\n");
+
+    printf("All get_reg_dec tests passed!\n");
+
+    printf("All register tests passed!\n");
 
     return 0;
 }
