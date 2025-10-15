@@ -75,5 +75,64 @@ bool load(struct Register *dest, int immediate)
 
 bool add(const struct Register *src1, const struct Register *src2)
 {
+    if (!src1 || !src2)
+    {
+        return false;
+    }
     return add_reg((struct Register *)get_AC(), src1, src2);
+}
+
+bool sub(const struct Register *src1, const struct Register *src2)
+{
+    if (!src1 || !src2)
+    {
+        return false;
+    }
+    return sub_reg((struct Register *)get_AC(), src1, src2);
+}
+
+bool and_op(const struct Register *src1, const struct Register *src2)
+{
+    if (!src1 || !src2)
+    {
+        return false;
+    }
+    return and_reg((struct Register *)get_AC(), src1, src2);
+}
+
+bool or_op(const struct Register *a, const struct Register *b)
+{
+    if (!a || !b)
+    {
+        return false;
+    }
+    return or_reg((struct Register *)get_AC(), a, b);
+}
+
+bool xor_op(const struct Register *a, const struct Register *b)
+{
+    if (!a || !b)
+    {
+        return false;
+    }
+    return xor_reg((struct Register *)get_AC(), a, b);
+}
+
+bool neg(struct Register *reg)
+{
+    if (!reg)
+    {
+        return false;
+    }
+    return neg_reg(reg);
+}
+
+bool shl(struct Register *reg, int shift)
+{
+    return shift_reg_left(reg, shift);
+}
+
+bool shr(struct Register *reg, int shift)
+{
+    return shift_reg_right(reg, shift);
 }
