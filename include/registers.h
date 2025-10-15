@@ -6,6 +6,7 @@
 
 // for modular testing purposes, most functions return true when achieved successfully and false when failure
 #include <stdbool.h>
+#include <stdio.h>
 
 // macro to ensure consistency
 #define REG_SIZE 16
