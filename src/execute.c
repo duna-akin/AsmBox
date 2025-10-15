@@ -72,3 +72,8 @@ bool load(struct Register *dest, int immediate)
 
     return true;
 }
+
+bool add(const struct Register *src1, const struct Register *src2)
+{
+    return add_reg((struct Register *)get_AC(), src1, src2);
+}
