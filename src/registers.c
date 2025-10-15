@@ -32,6 +32,16 @@ char get_overflow(void)
     return overflow;
 }
 
+void clean_reg(struct Register *dest)
+{
+    for (int i = 0; i < REG_SIZE; i++)
+    {
+        dest->bits[i] = '0';
+    }
+
+    dest->bits[REG_SIZE] = '\0';
+}
+
 const char *get_reg_hex(const struct Register *dest)
 {
     static char buf[7]; // 4 hex digits + "0x" + null terminator

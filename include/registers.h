@@ -25,6 +25,15 @@ const struct Register *get_AC(void);
 // returns '0' or '1' based on the overflow 'bit'
 char get_overflow(void);
 
+// clean a specific register
+void clean_reg(struct Register *dest);
+
+// convert binary to hex representation
+const char *get_reg_hex(const struct Register *dest);
+
+// convert binary to dec representation
+const char *get_reg_dec(const struct Register *dest);
+
 // initialize (or reset) internal R0–R3, AC, and overflow to zero (one-time startup)
 void regs_init(void);
 
@@ -54,11 +63,5 @@ bool shift_reg_left(struct Register *dest, int amount);
 
 // shift right by amount
 bool shift_reg_right(struct Register *dest, int amount);
-
-// convert binary to hex representation
-const char *get_reg_hex(const struct Register *dest);
-
-// convert binary to dec representation
-const char *get_reg_dec(const struct Register *dest);
 
 #endif
