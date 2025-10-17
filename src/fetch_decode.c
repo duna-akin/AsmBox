@@ -27,3 +27,36 @@ struct Register *parse_register(const char *reg_name)
 
     return NULL;
 }
+
+bool parse_immediate(const char *value_str, int *result)
+{
+    if (!value_str || !result || *value_str == '\0')
+    {
+        return false;
+    }
+
+    char *endptr;
+    long parsed_value;
+
+    if (value_str[0] == '0' && (value_str[1] == 'x' || value_str[1] == 'X'))
+    {
+        parsed_value = strtol(value_str, &endptr, 16);
+    }
+    else
+    {
+        parsed_value = strtol(value_str, &endptr, 10);
+    }
+
+    while (isspace(*endptr))
+    {
+        endptr++;
+    }
+
+    if (*endptr != '\0')
+    {
+        return false;
+    }
+
+    *result = (int)parsed_value;
+    return true;
+}
