@@ -1,4 +1,4 @@
-// by duna-akin on 10/15/2025
+// by duna-akin on 10/17/2025
 
 #include "../include/fetch_decode.h"
 
@@ -79,4 +79,36 @@ const char *skip_whitespace(const char *str)
     }
 
     return str;
+}
+
+bool get_next_token(const char **input, char *token, int max_len)
+{
+    if (!input || !*input || !token || max_len <= 0)
+    {
+        return false;
+    }
+
+    // skip leading whitespace
+    *input = skip_whitespace(*input);
+
+    // check if we've reached end of string
+    if (**input == '\0')
+    {
+        return false;
+    }
+
+    int i = 0;
+    // copy characters until whitespace or end of string
+    while (**input != '\0' && !isspace(**input) && i < max_len - 1)
+    {
+        token[i] = **input;
+        (*input)++;
+        i++;
+    }
+
+    // null terminate the token
+    token[i] = '\0';
+
+    // return true if we extracted at least one character
+    return i > 0;
 }
