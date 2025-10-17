@@ -65,3 +65,18 @@ bool parse_immediate(const char *value_str, int *result)
     *result = (int)parsed_value;
     return true;
 }
+
+const char *skip_whitespace(const char *str)
+{
+    if (!str)
+    {
+        return NULL;
+    }
+
+    while (isspace(*str))
+    {
+        str++;
+    }
+
+    return str;
+}
