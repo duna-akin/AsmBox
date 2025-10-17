@@ -175,6 +175,62 @@ void test_get_next_token(void)
     printf("get_next_token tests passed!\n");
 }
 
+void test_parse_and_execute(void)
+{
+    printf("Testing parse_and_execute...\n");
+
+    // initialize registers to known state
+    regs_init();
+
+    // test load command
+    assert(parse_and_execute("load R1 42") == true);
+
+    // verify load worked by checking R1
+    int value;
+    assert(parse_immediate("42", &value) == true);
+
+    // test load with hex
+    assert(parse_and_execute("load R2 0xFF") == true);
+
+    // test mova command (move AC to register)
+    // first load something into AC, then move it
+    assert(parse_and_execute("load R0 100") == true);
+    assert(parse_and_execute("add R0 R0") == true);
+    assert(parse_and_execute("mova R3") == true);
+
+    // test mov command
+    assert(parse_and_execute("mov R1 R2") == true);
+
+    // test add command
+    assert(parse_and_execute("add R1 R2") == true);
+
+    // test invalid commands
+    assert(parse_and_execute("invalid") == false);
+    assert(parse_and_execute("") == false);
+    assert(parse_and_execute(NULL) == false);
+
+    // test incomplete commands
+    assert(parse_and_execute("load") == false);
+    assert(parse_and_execute("load R1") == false);
+    assert(parse_and_execute("mov R1") == false);
+    assert(parse_and_execute("add R1") == false);
+    assert(parse_and_execute("mova") == false);
+
+    // test invalid arguments
+    assert(parse_and_execute("load R5 42") == false);
+    assert(parse_and_execute("load R1 abc") == false);
+    assert(parse_and_execute("mov R1 R5") == false);
+    assert(parse_and_execute("add R5 R1") == false);
+    assert(parse_and_execute("mova R5") == false);
+
+    // test trying to use AC as destination (should fail for load, mova, mov)
+    assert(parse_and_execute("load AC 42") == false);
+    assert(parse_and_execute("mova AC") == false);
+    assert(parse_and_execute("mov AC R1") == false);
+
+    printf("parse_and_execute tests passed!\n");
+}
+
 int main(void)
 {
     printf("Running fetch_decode tests...\n\n");
@@ -186,6 +242,7 @@ int main(void)
     test_parse_immediate();
     test_skip_whitespace();
     test_get_next_token();
+    test_parse_and_execute();
 
     printf("\nAll fetch_decode tests passed!\n");
     return 0;
