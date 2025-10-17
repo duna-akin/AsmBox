@@ -2,8 +2,13 @@
 
 #include "../include/fetch_decode.h"
 
-struct Register *parse_register(const char *reg_name)
+const struct Register *parse_register(const char *reg_name)
 {
+    if (!reg_name)
+    {
+        return NULL;
+    }
+
     if (strcmp(reg_name, "R0") == 0)
     {
         return get_R0();

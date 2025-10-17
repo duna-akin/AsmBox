@@ -11,7 +11,7 @@
 #include "registers.h"
 
 // convert string names of regs to actual reg pointers
-struct Register *parse_register(const char *reg_name);
+const struct Register *parse_register(const char *reg_name);
 
 // parse string immediate val to num
 bool parse_immediate(const char *value_str, int *result);
