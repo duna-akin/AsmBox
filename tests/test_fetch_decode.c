@@ -69,6 +69,112 @@ void test_parse_immediate(void)
     printf("parse_immediate tests passed!\n");
 }
 
+void test_skip_whitespace(void)
+{
+    printf("Testing skip_whitespace...\n");
+
+    // test normal whitespace skipping
+    const char *result = skip_whitespace("   hello");
+    assert(strcmp(result, "hello") == 0);
+
+    // test no leading whitespace
+    result = skip_whitespace("world");
+    assert(strcmp(result, "world") == 0);
+
+    // test all whitespace
+    result = skip_whitespace("   \t\n  ");
+    assert(*result == '\0');
+
+    // test empty string
+    result = skip_whitespace("");
+    assert(*result == '\0');
+
+    // test NULL input
+    result = skip_whitespace(NULL);
+    assert(result == NULL);
+
+    // test mixed whitespace types
+    result = skip_whitespace(" \t\n test");
+    assert(strcmp(result, "test") == 0);
+
+    printf("skip_whitespace tests passed!\n");
+}
+
+void test_get_next_token(void)
+{
+    printf("Testing get_next_token...\n");
+
+    char token[64];
+    const char *input;
+    bool result;
+
+    // test basic tokenization
+    input = "load R1 123";
+    result = get_next_token(&input, token, 64);
+    assert(result == true);
+    assert(strcmp(token, "load") == 0);
+
+    result = get_next_token(&input, token, 64);
+    assert(result == true);
+    assert(strcmp(token, "R1") == 0);
+
+    result = get_next_token(&input, token, 64);
+    assert(result == true);
+    assert(strcmp(token, "123") == 0);
+
+    // no more tokens
+    result = get_next_token(&input, token, 64);
+    assert(result == false);
+
+    // test with extra whitespace
+    input = "  add   R0    R1  ";
+    result = get_next_token(&input, token, 64);
+    assert(result == true);
+    assert(strcmp(token, "add") == 0);
+
+    result = get_next_token(&input, token, 64);
+    assert(result == true);
+    assert(strcmp(token, "R0") == 0);
+
+    result = get_next_token(&input, token, 64);
+    assert(result == true);
+    assert(strcmp(token, "R1") == 0);
+
+    // test buffer overflow protection
+    input = "verylongtoken";
+    result = get_next_token(&input, token, 5); // small buffer
+    assert(result == true);
+    assert(strlen(token) == 4); // should be truncated
+    assert(strcmp(token, "very") == 0);
+
+    // test empty string
+    input = "";
+    result = get_next_token(&input, token, 64);
+    assert(result == false);
+
+    // test only whitespace
+    input = "   \t\n  ";
+    result = get_next_token(&input, token, 64);
+    assert(result == false);
+
+    // test NULL input
+    const char *null_input = NULL;
+    result = get_next_token(&null_input, token, 64);
+    assert(result == false);
+
+    // test NULL token buffer
+    input = "test";
+    result = get_next_token(&input, NULL, 64);
+    assert(result == false);
+
+    // test invalid max_len
+    input = "test";
+    result = get_next_token(&input, token, 0);
+    assert(result == false);
+
+    printf("get_next_token tests passed!\n");
+}
+
 int main(void)
 {
     printf("Running fetch_decode tests...\n\n");
@@ -78,6 +184,8 @@ int main(void)
 
     test_parse_register();
     test_parse_immediate();
+    test_skip_whitespace();
+    test_get_next_token();
 
     printf("\nAll fetch_decode tests passed!\n");
     return 0;
