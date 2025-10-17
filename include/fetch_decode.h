@@ -9,6 +9,7 @@
 #include <ctype.h>
 
 #include "registers.h"
+#include "execute.h"
 
 // convert string names of regs to actual reg pointers
 const struct Register *parse_register(const char *reg_name);
