@@ -4,6 +4,7 @@
 #define FETCH_DECODE_H
 
 #include <stdbool.h>
+#include <string.h>
 #include "registers.h"
 
 // convert string names of regs to actual reg pointers
