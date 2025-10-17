@@ -5,6 +5,9 @@
 
 #include <stdbool.h>
 #include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
+
 #include "registers.h"
 
 // convert string names of regs to actual reg pointers
