@@ -223,6 +223,26 @@ bool parse_and_execute(const char *input)
 
         return add(src1, src2);
     }
+    else if (strcmp(cmd, "help") == 0)
+    {
+        printf("Available commands:\n");
+        printf("  help                - View available commands\n");
+        printf("  load <reg> <value>  - Load immediate value into register\n");
+        printf("  mov <dest> <src>    - Copy value from src register to dest register\n");
+        printf("  mova <reg>          - Move AC (accumulator) value to register\n");
+        printf("  add <reg1> <reg2>   - Add reg1 + reg2, store result in AC\n");
+        printf("  sub <reg1> <reg2>   - Subtract reg1 - reg2, store result in AC\n");
+        printf("  and <reg1> <reg2>   - Bitwise AND reg1 & reg2, store result in AC\n");
+        printf("  or <reg1> <reg2>    - Bitwise OR reg1 | reg2, store result in AC\n");
+        printf("  xor <reg1> <reg2>   - Bitwise XOR reg1 ^ reg2, store result in AC\n");
+        printf("  neg <reg>           - Two's complement negation of register\n");
+        printf("  shl <reg> <amount>  - Shift register left by amount bits\n");
+        printf("  shr <reg> <amount>  - Shift register right by amount bits\n");
+        printf("  display             - Show all register values (binary, hex, decimal)\n");
+        printf("  clear               - Reset all registers to zero\n");
+        printf("  halt                - Exit the program\n\n");
+        return true;
+    }
     else
     {
         printf("Error: unknown command '%s'\n", cmd);
@@ -233,8 +253,6 @@ bool parse_and_execute(const char *input)
 void command_loop(void)
 {
     char input[256];
-
-    printf("Register Calculator - Enter commands (type 'halt' to exit):\n");
 
     while (1)
     {
