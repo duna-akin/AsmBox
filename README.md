@@ -1,7 +1,6 @@
-# Text-Based Calculator
+# AsmBox - 16-bit Register Machine
 
-A command-line 16-bit calculator built in C.  
-Uses register-based operations similar to a simple CPU.
+Command-line tool that mimics 16-bit CPU registers and assembly operations, built in C.
 
 ## Features
 
@@ -15,8 +14,8 @@ Uses register-based operations similar to a simple CPU.
 ## Build & Run
 
 ```bash
-make calc
-./calc
+make asmbox
+./asmbox
 ```
 
 ## Example
@@ -26,7 +25,13 @@ make calc
 > load R2 0x3AB
 > add R1 R2
 > display
-AC: 00000011 10000001  0381  897
+    bin--------------    hex---    dec---    overflow: 0
+R0: 0000000000000000     0x0000    0
+R1: 1111111111011110     0xFFDE    -34
+R2: 0000001110101011     0x03AB    939
+R3: 0000000000000000     0x0000    0
+AC: 0000001110000001     0x0381    905
+> halt
 ```
 
 ## Outcomes
