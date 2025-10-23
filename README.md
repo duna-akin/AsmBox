@@ -1,6 +1,6 @@
 # AsmBox - 16-bit Register Machine
 
-Command-line tool that mimics 16-bit CPU registers and assembly operations, built in C.
+Command-line simulator that emulates 16-bit CPU registers and basic assembly instructions, designed to simplify learning register operations in Assembly.
 
 ## Features
 
